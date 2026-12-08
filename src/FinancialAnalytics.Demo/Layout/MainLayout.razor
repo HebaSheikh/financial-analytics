@@ -1,0 +1,23 @@
+@inherits LayoutComponentBase
+
+<div class="shell">
+    <header class="topbar">
+        <a class="brand" href="">
+            <span class="brand-mark">FA</span>
+            <span class="brand-text">
+                <strong>FinancialAnalytics</strong>
+                <small>Ratios, forecast and readiness, in C#</small>
+            </span>
+        </a>
+        <NavMenu />
+    </header>
+
+    <main class="page">
+        @Body
+    </main>
+
+    <footer class="footer">
+        <p>Portfolio demo. @SampleCompany.Name is an invented company: every figure is fictional sample data, not a real client or employer.</p>
+        <p><a href="https://github.com/HebaSheikh/financial-analytics" target="_blank" rel="noreferrer">Source on GitHub</a></p>
+    </footer>
+</div>

@@ -1,0 +1,80 @@
+@page "/"
+@inject IReadOnlyList<MonthlyFinancials> History
+@inject DashboardService Dashboard
+
+<PageTitle>FinancialAnalytics — overview</PageTitle>
+
+<section class="hero">
+    <p class="eyebrow">.NET 8 · C# · WEBASSEMBLY</p>
+    <h1>The numbers behind a business, calculated in code you can read.</h1>
+    <p class="lede">
+        FinancialAnalytics takes two years of monthly figures and answers four questions: how the
+        business is doing right now, where its cash is heading, how healthy its balance sheet is,
+        and whether it would survive an investor's first meeting.
+    </p>
+    <div class="actions">
+        <a class="button" href="ratios">See the ratios</a>
+        <a class="button" href="forecast">Read the forecast</a>
+        <a class="button" href="readiness">Check readiness</a>
+    </div>
+</section>
+
+<h2>Latest month — @Formats.Period(_summary.Latest.Period)</h2>
+
+<div class="kpi">
+    <div class="kpi-card">
+        <div class="kpi-label">Revenue</div>
+        <div class="kpi-value">@Formats.Money(_summary.Latest.Revenue)</div>
+        <div class="kpi-change @Formats.Tone(_summary.RevenueChange)">@Formats.SignedPct(_summary.RevenueChange) on last month</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Net income</div>
+        <div class="kpi-value">@Formats.Money(_summary.Latest.NetIncome)</div>
+        <div class="kpi-change @Formats.Tone(_summary.NetIncomeChange)">@Formats.SignedPct(_summary.NetIncomeChange) on last month</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Net margin</div>
+        <div class="kpi-value">@Formats.Pct(_summary.Ratios.NetMargin)</div>
+        <div class="kpi-change flat">of every 100 EGP invoiced</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Current ratio</div>
+        <div class="kpi-value">@Formats.Ratio(_summary.Ratios.CurrentRatio)</div>
+        <div class="kpi-change flat">short-term assets per 1 EGP of short-term bills</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Cash</div>
+        <div class="kpi-value">@Formats.Money(_summary.Latest.Cash)</div>
+        <div class="kpi-change @Formats.Tone(_summary.CashChange)">@Formats.SignedPct(_summary.CashChange) on last month</div>
+    </div>
+</div>
+
+<h2>What it does</h2>
+
+<div class="cards">
+    <div class="card">
+        <h3>Ratios, with their formulas</h3>
+        <p>Margins, liquidity, leverage and returns, each computed in one method you can read in a minute. A ratio with no meaning — a margin on zero revenue — is reported as n/a, never as zero.</p>
+    </div>
+    <div class="card">
+        <h3>A forecast you can argue with</h3>
+        <p>A straight line fitted to the last six months of cash flow, with the slope capped so one strange month cannot throw it. No black box.</p>
+    </div>
+    <div class="card">
+        <h3>A readiness score out of 100</h3>
+        <p>Five weighted checks: profitability, liquidity, leverage, growth and runway. Every point is shown with the reason it was awarded.</p>
+    </div>
+</div>
+
+<h2>About the data</h2>
+<p class="note">
+    @SampleCompany.Name is an invented company and every figure in this demo is fictional sample data.
+    No real client, employer or person is represented, and nothing here is financial advice.
+</p>
+
+@code {
+    private DashboardSummary _summary = default!;
+
+    protected override void OnInitialized()
+        => _summary = Dashboard.Summarise(History);
+}

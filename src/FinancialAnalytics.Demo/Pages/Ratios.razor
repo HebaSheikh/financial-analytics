@@ -1,0 +1,126 @@
+@page "/ratios"
+@inject IReadOnlyList<MonthlyFinancials> History
+@inject RatioAnalysisService RatioService
+
+<PageTitle>Ratios — FinancialAnalytics</PageTitle>
+
+<h1>Ratios</h1>
+<p class="lede">Every ratio below is calculated by <code>RatioAnalysisService</code>, in this browser tab, from the month you pick.</p>
+
+<div class="field">
+    <label for="period">Month</label>
+    <select id="period" @bind="_period" @bind:after="Refresh">
+        @foreach (var month in History.Reverse())
+        {
+            <option value="@month.Period">@Formats.Period(month.Period)</option>
+        }
+    </select>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Ratio</th>
+                <th>Formula</th>
+                <th class="num">Value</th>
+                <th>What it tells you</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="name">Gross margin</td>
+                <td data-label="Formula"><code>(revenue - cost of goods) / revenue</code></td>
+                <td class="num" data-label="Value">@Formats.Pct(_ratios.GrossMargin)</td>
+                <td class="explain">What is left from each sale before running the business.</td>
+            </tr>
+            <tr>
+                <td class="name">Operating margin</td>
+                <td data-label="Formula"><code>(gross profit - operating costs - depreciation) / revenue</code></td>
+                <td class="num" data-label="Value">@Formats.Pct(_ratios.OperatingMargin)</td>
+                <td class="explain">Profit from trading, before interest and tax.</td>
+            </tr>
+            <tr>
+                <td class="name">Net margin</td>
+                <td data-label="Formula"><code>net income / revenue</code></td>
+                <td class="num" data-label="Value">@Formats.Pct(_ratios.NetMargin)</td>
+                <td class="explain">What the owners actually keep from each sale.</td>
+            </tr>
+            <tr>
+                <td class="name">Current ratio</td>
+                <td data-label="Formula"><code>current assets / current liabilities</code></td>
+                <td class="num" data-label="Value">@Formats.Ratio(_ratios.CurrentRatio)</td>
+                <td class="explain">Can this year's bills be paid with this year's assets?</td>
+            </tr>
+            <tr>
+                <td class="name">Quick ratio</td>
+                <td data-label="Formula"><code>(cash + receivables) / current liabilities</code></td>
+                <td class="num" data-label="Value">@Formats.Ratio(_ratios.QuickRatio)</td>
+                <td class="explain">The same question with inventory taken out, because stock is not cash.</td>
+            </tr>
+            <tr>
+                <td class="name">Debt to equity</td>
+                <td data-label="Formula"><code>total liabilities / equity</code></td>
+                <td class="num" data-label="Value">@Formats.Ratio(_ratios.DebtToEquity)</td>
+                <td class="explain">How much of the business is funded by borrowing rather than owners.</td>
+            </tr>
+            <tr>
+                <td class="name">Return on assets</td>
+                <td data-label="Formula"><code>net income / total assets</code></td>
+                <td class="num" data-label="Value">@Formats.Pct(_ratios.ReturnOnAssets)</td>
+                <td class="explain">How hard the assets work in a month.</td>
+            </tr>
+            <tr>
+                <td class="name">Return on equity</td>
+                <td data-label="Formula"><code>net income / equity</code></td>
+                <td class="num" data-label="Value">@Formats.Pct(_ratios.ReturnOnEquity)</td>
+                <td class="explain">What the owners' money earned.</td>
+            </tr>
+            <tr>
+                <td class="name">Working capital</td>
+                <td data-label="Formula"><code>current assets - current liabilities</code></td>
+                <td class="num" data-label="Value">@Formats.Money(_ratios.WorkingCapital)</td>
+                <td class="explain">The cash cushion tied up in day-to-day operations.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2>The month in numbers</h2>
+<div class="kpi">
+    <div class="kpi-card">
+        <div class="kpi-label">Revenue</div>
+        <div class="kpi-value">@Formats.Money(_ratios.Revenue)</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Net income</div>
+        <div class="kpi-value">@Formats.Money(_ratios.NetIncome)</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Cash flow</div>
+        <div class="kpi-value">@Formats.Money(_month.NetCashFlow)</div>
+    </div>
+</div>
+
+<p class="note">A ratio that cannot be calculated for the month — a margin on zero revenue, leverage with no equity — shows as <code>n/a</code> rather than a misleading zero.</p>
+
+@code {
+    private string _period = "";
+    private MonthlyFinancials _month = default!;
+    private FinancialRatios _ratios = default!;
+
+    protected override void OnInitialized()
+    {
+        _period = History[^1].Period;
+        Refresh();
+    }
+
+    protected override void OnParametersSet() => Refresh();
+
+    private void Refresh()
+    {
+        _month = History.FirstOrDefault(m => m.Period == _period) ?? History[^1];
+        _period = _month.Period;
+        _ratios = RatioService.Compute(_month);
+    }
+}

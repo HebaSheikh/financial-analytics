@@ -1,0 +1,28 @@
+@host = http://localhost:5080
+
+### Is it up?
+GET {{host}}/api/health
+
+### Who is this company? (the data is invented)
+GET {{host}}/api/company
+
+### Two years of monthly figures
+GET {{host}}/api/records
+
+### One month
+GET {{host}}/api/records/2025-12
+
+### Every ratio, every month
+GET {{host}}/api/ratios
+
+### The ratios for one month
+GET {{host}}/api/ratios/2025-12
+
+### Twelve-month cash-flow forecast
+GET {{host}}/api/forecast?months=12
+
+### Investment-readiness score
+GET {{host}}/api/readiness
+
+### The overview page's numbers
+GET {{host}}/api/dashboard

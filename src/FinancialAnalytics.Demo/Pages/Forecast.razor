@@ -1,0 +1,101 @@
+@page "/forecast"
+@inject IReadOnlyList<MonthlyFinancials> History
+@inject CashFlowForecastService ForecastService
+
+<PageTitle>Cash-flow forecast — FinancialAnalytics</PageTitle>
+
+<h1>Cash-flow forecast</h1>
+<p class="lede">
+    A straight line fitted to the last six months of cash flow, continued forward. The slope is capped at
+    10% of the average month, so one unusual month cannot send the line off the page.
+</p>
+
+<div class="field">
+    <label for="horizon">How far ahead</label>
+    <select id="horizon" @bind="_months" @bind:after="Refresh">
+        <option value="6">6 months</option>
+        <option value="12">12 months</option>
+        <option value="18">18 months</option>
+    </select>
+</div>
+
+<div class="kpi">
+    <div class="kpi-card">
+        <div class="kpi-label">Cash today</div>
+        <div class="kpi-value">@Formats.Money(History[^1].Cash)</div>
+        <div class="kpi-change flat">@Formats.Period(History[^1].Period)</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Cash after @_months months</div>
+        <div class="kpi-value">@Formats.Money(_points[^1].ClosingCash)</div>
+        <div class="kpi-change @Formats.Tone(_points[^1].ClosingCash - History[^1].Cash)">
+            @Formats.SignedMoney(_points[^1].ClosingCash - History[^1].Cash)
+        </div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Runway</div>
+        <div class="kpi-value">@(_runway is null ? "No burn" : _runway + " months")</div>
+        <div class="kpi-change flat">@(_runway is null ? "projected to generate cash" : "before the cash runs out")</div>
+    </div>
+</div>
+
+<h2>Projected month by month</h2>
+
+<div class="bars">
+    @foreach (var point in _points)
+    {
+        <div class="bar-row">
+            <span>@point.Period</span>
+            <div class="bar-track">
+                <div class="bar-fill @(point.NetCashFlow < 0 ? "negative" : "")" style="width:@Width(point.NetCashFlow)%"></div>
+            </div>
+            <span class="num">@Formats.SignedMoney(point.NetCashFlow)</span>
+        </div>
+    }
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Month</th>
+                <th class="num">Projected cash flow</th>
+                <th class="num">Closing cash</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var point in _points)
+            {
+                <tr>
+                    <td class="name">@Formats.Period(point.Period)</td>
+                    <td class="num" data-label="Cash flow">@Formats.SignedMoney(point.NetCashFlow)</td>
+                    <td class="num" data-label="Closing cash">@Formats.Money(point.ClosingCash)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<p class="note">
+    Cash flow here is net income plus depreciation, a deliberately simple stand-in for operating cash flow.
+    It ignores movements in working capital, capex and new borrowing, and it is not a financial forecast
+    for any real business. The method is in <code>CashFlowForecastService</code> if you want to argue with it.
+</p>
+
+@code {
+    private int _months = 12;
+    private IReadOnlyList<ForecastPoint> _points = Array.Empty<ForecastPoint>();
+    private int? _runway;
+    private decimal _maxFlow = 1m;
+
+    protected override void OnInitialized() => Refresh();
+
+    private void Refresh()
+    {
+        _points = ForecastService.Forecast(History, _months);
+        _runway = ForecastService.RunwayMonths(_points);
+        _maxFlow = Math.Max(1m, _points.Max(p => Math.Abs(p.NetCashFlow)));
+    }
+
+    private int Width(decimal flow) => (int)Math.Round(Math.Abs(flow) / _maxFlow * 100m);
+}

@@ -1,0 +1,88 @@
+@page "/readiness"
+@inject IReadOnlyList<MonthlyFinancials> History
+@inject InvestmentReadinessService ReadinessService
+@inject CashFlowForecastService ForecastService
+
+<PageTitle>Investment readiness — FinancialAnalytics</PageTitle>
+
+<h1>Investment readiness</h1>
+<p class="lede">
+    Five checks an investor would run in a first meeting, weighted out of 100. The thresholds are
+    in <code>InvestmentReadinessService</code>, and every point below says why it was awarded.
+</p>
+
+<div class="score-row">
+    <div class="score">@_assessment.Score<small>/100</small></div>
+    <span class="pill @PillClass()">@_assessment.Verdict</span>
+    <span class="flat">@Formats.Period(_assessment.Period)</span>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Check</th>
+                <th class="num">Points</th>
+                <th class="num">Out of</th>
+                <th>Why</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var criterion in _assessment.Criteria)
+            {
+                <tr>
+                    <td>@criterion.Name</td>
+                    <td class="num">@criterion.Points</td>
+                    <td class="num">@criterion.MaxPoints</td>
+                    <td>@criterion.Note</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2>How the score is built</h2>
+<div class="cards">
+    <div class="card">
+        <h3>Profitability · 25</h3>
+        <p>Net margin. 15% or better earns full points, anything below zero earns none.</p>
+    </div>
+    <div class="card">
+        <h3>Liquidity · 20</h3>
+        <p>Current ratio. 1.5 or better is comfortable, below 1.0 means short-term bills exceed short-term assets.</p>
+    </div>
+    <div class="card">
+        <h3>Leverage · 20</h3>
+        <p>Debt to equity. 0.5 or lower is lightly borrowed, above 2.0 scores nothing.</p>
+    </div>
+    <div class="card">
+        <h3>Growth · 20</h3>
+        <p>Revenue against the same month a year earlier. 20% or more earns full points.</p>
+    </div>
+    <div class="card">
+        <h3>Runway · 15</h3>
+        <p>Months of cash at the projected burn rate, from the forecast. A business generating cash earns full points.</p>
+    </div>
+</div>
+
+<p class="note">
+    A score is a conversation starter, not a valuation. It says nothing about the market, the team or the
+    quality of the receivables, and the figures it reads are invented sample data.
+</p>
+
+@code {
+    private ReadinessAssessment _assessment = default!;
+
+    protected override void OnInitialized()
+    {
+        var runway = ForecastService.RunwayMonths(ForecastService.Forecast(History, 12));
+        _assessment = ReadinessService.Assess(History[^1], History, runway);
+    }
+
+    private string PillClass() => _assessment.Score switch
+    {
+        >= 75 => "",
+        >= 55 => "warn",
+        _ => "bad"
+    };
+}
