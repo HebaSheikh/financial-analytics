@@ -1,13 +1,13 @@
 # FinancialAnalytics
 
-A small, readable financial analytics engine in C#: two years of monthly books go in, and out
-come the ratios, a 12-month cash-flow forecast and an investment-readiness score — each one
-calculated by a class you can read in a few minutes.
+**Ratios, a cash-flow forecast and an investment-readiness score, in C#.** Two years of monthly books go in; out come the numbers, each one calculated by a class you can read in a few minutes.
 
-**Live demo:** https://hebasheikh.github.io/financial-analytics/ — the same C# services compiled
-to WebAssembly, running in the browser on an invented sample company. No server, no sign-in.
+[![Live demo](https://img.shields.io/badge/live_demo-hebasheikh.github.io%2Ffinancial--analytics-2563eb?style=flat-square&logo=githubpages&logoColor=white)](https://hebasheikh.github.io/financial-analytics/) [![CI](https://github.com/HebaSheikh/financial-analytics/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HebaSheikh/financial-analytics/actions/workflows/ci.yml) [![Deploy demo](https://github.com/HebaSheikh/financial-analytics/actions/workflows/deploy-demo.yml/badge.svg?branch=main)](https://github.com/HebaSheikh/financial-analytics/actions/workflows/deploy-demo.yml)
+![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet&logoColor=white) ![C#](https://img.shields.io/badge/C%23-239120?style=flat-square&logo=csharp&logoColor=white) ![License: MIT](https://img.shields.io/badge/license-MIT-2563eb?style=flat-square)
 
-![The overview page](docs/screenshot-overview.png)
+[![The overview page](docs/screenshot-overview.png)](https://hebasheikh.github.io/financial-analytics/)
+
+The demo is the same C# services compiled to WebAssembly, running in the browser on an invented sample company: no server, no sign-in.
 
 On a phone the wide tables turn into stacked cards, so nothing has to be scrolled sideways:
 
