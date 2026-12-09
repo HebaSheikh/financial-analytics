@@ -9,6 +9,18 @@
 
 The demo is the same C# services compiled to WebAssembly, running in the browser on an invented sample company: no server, no sign-in.
 
+## Both halves, in one repo
+
+| Part | What is in it |
+| --- | --- |
+| **UI** — `src/FinancialAnalytics.Demo` | Blazor WebAssembly app with four screens: overview, ratios, forecast, readiness. It runs the same services the API runs, in the browser, over the sample company. |
+| **API** — `src/FinancialAnalytics.Api` | Minimal-API endpoints over the same services: `GET /api/company`, `GET /api/records`, `GET /api/records/{period}`, `GET /api/ratios`, `GET /api/ratios/{period}`, `GET /api/forecast`, `GET /api/readiness`, `GET /api/dashboard`, `GET /api/health`. |
+| **Data** — `src/FinancialAnalytics.Data` | EF Core over SQLite: `MonthlyFinancials`, two years of monthly books for the sample company, plus the seeder. |
+| **Core** — `src/FinancialAnalytics.Core` | `RatioAnalysisService`, `CashFlowForecastService`, `InvestmentReadinessService` and the models they return. |
+| **Tests** — `tests/FinancialAnalytics.Tests` | xUnit over the ratios, the forecast and the score. |
+
+GitHub Pages can only serve static files, so the demo is the UI half compiled to WebAssembly: the same services, running in the browser. The API is real and runs locally with `dotnet run --project src/FinancialAnalytics.Api`; it is not hosted anywhere.
+
 On a phone the wide tables turn into stacked cards, so nothing has to be scrolled sideways:
 
 <img src="docs/screenshot-phone.png" alt="The ratios page on a phone, each ratio as a card" width="320">
