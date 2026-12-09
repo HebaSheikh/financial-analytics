@@ -19,3 +19,6 @@ build/
 # Local settings
 appsettings.Local.json
 *.log
+
+# Local SQLite databases
+*.db
