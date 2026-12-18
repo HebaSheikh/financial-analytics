@@ -7,13 +7,14 @@
 
 [![The overview page](docs/screenshot-overview.png)](https://hebasheikh.github.io/financial-analytics/)
 
-The demo is the same C# services compiled to WebAssembly, running in the browser on an invented sample company: no server, no sign-in.
+The demo opens a React client with four screens: overview, ratios, forecast, readiness. Every figure on it was worked out by the FinancialAnalytics C# API; GitHub Pages can only serve static files, so the page reads the responses that API returned for the sample company, and points at a live API when you give it one. The Blazor WebAssembly version of the same four screens is still in the repo and still runs at [/financial-analytics/blazor/](https://hebasheikh.github.io/financial-analytics/blazor/).
 
 ## Both halves, in one repo
 
-- **UI — `src/FinancialAnalytics.Demo`**: Blazor WebAssembly app with four screens: overview, ratios, forecast, readiness. It runs the same services the API runs, in the browser, over the sample company.
+- **UI — `frontend/`**: React + TypeScript (Vite) client with four screens: overview, ratios, forecast, readiness. It calls the API; open the demo with `?api=http://localhost:5100` and every screen reads a running API instead of the recorded responses. On Pages the same client reads `frontend/public/assets/api/*.json`, the responses the API produced for the sample company, so the site is a working client over real API output rather than a mock-up of one.
+- **UI, second version — `src/FinancialAnalytics.Demo`**: Blazor WebAssembly app with the same four screens, running the C# services in the browser. Published at `/financial-analytics/blazor/`.
 - **API — `src/FinancialAnalytics.Api`**: Minimal-API endpoints over the same services: `GET /api/company`, `GET /api/records`, `GET /api/records/{period}`, `GET /api/ratios`, `GET /api/ratios/{period}`, `GET /api/forecast`, `GET /api/readiness`, `GET /api/dashboard`, `GET /api/health`.
-- **Data — `src/FinancialAnalytics.Data`**: EF Core over SQLite: `MonthlyFinancials`, two years of monthly books for the sample company, plus the seeder.
+- **Data — `src/FinancialAnalytics.Data`**: EF Core over SQLite by default, with a SQL Server provider and migration set alongside it (`Migrations/SqlServer`): `MonthlyFinancials`, two years of monthly books for the sample company, plus the seeder.
 - **Core — `src/FinancialAnalytics.Core`**: `RatioAnalysisService`, `CashFlowForecastService`, `InvestmentReadinessService` and the models they return.
 - **Tests — `tests/FinancialAnalytics.Tests`**: xUnit over the ratios, the forecast and the score.
 
@@ -37,6 +38,23 @@ serves; a first visit transfers about 1.9 MB of Brotli-compressed framework file
 `InvariantGlobalization` keeps it there: every format call is invariant, so the 2.6 MB of ICU
 data a default build ships is dead weight and is gone. While the download runs, the page shows
 the app mark and a progress bar instead of a blank screen.
+
+### What runs where
+
+- **On Pages**: the React client at `/financial-analytics/` and the Blazor client at `/financial-analytics/blazor/`. Both are static builds. The React one reads recorded API responses; the Blazor one computes in the browser from the same C# services. Neither calls a server, because GitHub Pages cannot host one.
+- **On your machine**: `dotnet run --project src/FinancialAnalytics.Api` starts the API on `http://localhost:5100`, and `npm start` in `frontend/` serves the React client against it. That is the same client the demo serves, with `?api=` pointed at the API.
+
+### Running it on SQL Server
+
+SQLite is the default so the API runs with nothing installed. To run the same model on SQL Server, set `Database__Provider=SqlServer` and give it a connection string:
+
+```bash
+Database__Provider=SqlServer \
+ConnectionStrings__Default='Server=localhost;Database=FinancialAnalytics;User Id=sa;Password=***;TrustServerCertificate=True' \
+dotnet run --project src/FinancialAnalytics.Api
+```
+
+That path applies `src/FinancialAnalytics.Data/Migrations/SqlServer` on startup; SQLite keeps using `EnsureCreated`.
 
 ## What it does
 

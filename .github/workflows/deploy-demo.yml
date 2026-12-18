@@ -27,14 +27,27 @@ jobs:
       - name: Test
         run: dotnet test -c Release --nologo
 
-      - name: Publish the demo
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build the React frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build -- --base=/financial-analytics/
+
+      - name: Publish the Blazor demo
         run: dotnet publish src/FinancialAnalytics.Demo -c Release -o build/demo --nologo
 
       - name: Stage the site
         run: |
-          mkdir -p site
-          if [ -f build/demo/index.html ]; then cp -r build/demo/. site/; else cp -r build/demo/wwwroot/. site/; fi
-          sed -i 's|<base href="/" />|<base href="/financial-analytics/" />|' site/index.html
+          mkdir -p site/blazor
+          # The React client is the site root.
+          cp -r frontend/dist/. site/
+          # The Blazor WebAssembly version of the same four screens stays at /financial-analytics/blazor/.
+          if [ -f build/demo/index.html ]; then cp -r build/demo/. site/blazor/; else cp -r build/demo/wwwroot/. site/blazor/; fi
+          sed -i 's|<base href="/" />|<base href="/financial-analytics/blazor/" />|' site/blazor/index.html
           cp site/index.html site/404.html
           touch site/.nojekyll
 

@@ -10,6 +10,10 @@ obj/
 site/
 build/
 
+# The React frontend's dependencies and build output
+frontend/node_modules/
+frontend/dist/
+
 # Editors and OS files
 .vs/
 .vscode/
