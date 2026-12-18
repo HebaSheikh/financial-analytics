@@ -65,7 +65,7 @@ h2 { font-size: 1.05rem; margin: 0 0 10px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
 .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .kpi-label { text-transform: uppercase; letter-spacing: .1em; font-size: 11px; color: var(--ink-soft); margin: 0 0 6px; }
-.kpi-value { font-size: 1.5rem; font-weight: 700; margin: 0; }
+.kpi-value { font-size: clamp(1.1rem, 4.4vw, 1.5rem); font-weight: 700; margin: 0; }
 .kpi-note { color: var(--ink-soft); font-size: 13px; margin: 4px 0 0; }
 .up { color: var(--good); }
 .down { color: var(--bad); }
